@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hán cổ 4 - Dịch Hán sang Việt</title>
+<style>
+:root {
+  --primary:#7c2d12; --secondary:#f97316; --bg:#fff7ed; --card:#ffffff; --text:#1f2937;
+  --green:#16a34a; --red:#dc2626; --muted:#6b7280;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(135deg,#fff7ed,#ffedd5);color:var(--text)}
+header{background:linear-gradient(135deg,var(--primary),#b45309);color:white;padding:26px 16px;text-align:center}
+header h1{margin:0;font-size:28px} header p{margin:8px 0 0;opacity:.95}
+.wrap{max-width:1000px;margin:22px auto;padding:0 14px}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:16px}
+.tabs button,.btn{border:0;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer;background:#fed7aa;color:#7c2d12}
+.tabs button.active,.btn.primary{background:var(--primary);color:white}
+.card{background:var(--card);border-radius:18px;box-shadow:0 12px 30px rgba(124,45,18,.12);padding:22px;margin-bottom:16px}
+.han{font-family:"DFKai-SB","KaiTi","BiauKai","Noto Serif CJK TC",serif;font-size:34px;line-height:1.55;text-align:center;color:#111827;margin:20px 0;white-space:pre-wrap}
+.reading{font-size:20px;line-height:1.55;color:#374151;background:#fff7ed;padding:14px;border-radius:12px}
+.meaning{font-size:18px;line-height:1.65;background:#f0fdf4;border-left:5px solid var(--green);padding:14px;border-radius:10px}
+.row{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.progress{height:14px;background:#fed7aa;border-radius:999px;overflow:hidden;margin:12px 0}
+.bar{height:100%;background:linear-gradient(90deg,var(--secondary),var(--primary));width:0%}
+.option{display:block;width:100%;text-align:left;border:2px solid #fed7aa;background:white;border-radius:14px;padding:14px;margin:10px 0;cursor:pointer;font-size:17px;line-height:1.45}
+.option:hover{background:#fff7ed}
+.option.correct{background:#dcfce7;border-color:var(--green);color:#14532d}
+.option.wrong{background:#fee2e2;border-color:var(--red);color:#7f1d1d}
+.hidden{display:none}
+.input{width:100%;border:2px solid #fed7aa;border-radius:12px;padding:13px;font-size:17px;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.small{color:var(--muted);font-size:14px}
+.flash{min-height:300px;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none}
+table{width:100%;border-collapse:collapse;font-size:15px} th,td{border-bottom:1px solid #fed7aa;padding:10px;vertical-align:top} th{background:#ffedd5;text-align:left}
+@media(max-width:650px){.han{font-size:28px} header h1{font-size:22px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Hán cổ 4 - Giữa kỳ: Dịch Hán sang Việt</h1>
+  <p>Luyện phiên âm Hán Việt, dịch nghĩa, flashcard và trắc nghiệm</p>
+</header>
+
+<div class="wrap">
+  <div class="tabs">
+    <button class="active" onclick="showTab('learn', this)">Học bài</button>
+    <button onclick="showTab('flash', this)">Flashcard</button>
+    <button onclick="showTab('quiz', this)">Trắc nghiệm</button>
+    <button onclick="showTab('type', this)">Gõ đáp án</button>
+    <button onclick="showTab('list', this)">Danh sách</button>
+  </div>
+
+  <section id="learn" class="card">
+    <div class="row"><b>Bài <span id="learnNo"></span>/<span class="total"></span></b><span class="small">Bấm “Ẩn/hiện đáp án” để tự học</span></div>
+    <div class="han" id="learnHan"></div>
+    <button class="btn" onclick="toggleLearn()">Ẩn/hiện đáp án</button>
+    <div id="learnAnswer">
+      <h3>Phiên âm</h3><div class="reading" id="learnReading"></div>
+      <h3>Dịch nghĩa</h3><div class="meaning" id="learnMeaning"></div>
+    </div>
+    <div class="row" style="margin-top:15px">
+      <button class="btn" onclick="prevLearn()">⬅ Bài trước</button>
+      <button class="btn primary" onclick="nextLearn()">Bài tiếp ➜</button>
+    </div>
+  </section>
+
+  <section id="flash" class="card hidden">
+    <div class="row"><b>Flashcard <span id="flashNo"></span>/<span class="total"></span></b><span class="small">Bấm vào thẻ để lật</span></div>
+    <div class="card flash" onclick="flipCard()"><div id="flashContent" class="han"></div></div>
+    <div class="row">
+      <button class="btn" onclick="prevFlash()">⬅ Trước</button>
+      <button class="btn primary" onclick="nextFlash()">Tiếp ➜</button>
+    </div>
+  </section>
+
+  <section id="quiz" class="card hidden">
+    <div class="row"><b>Câu <span id="quizNo"></span>/<span class="total"></span></b><b>Điểm: <span id="score">0</span></b></div>
+    <div class="progress"><div class="bar" id="quizBar"></div></div>
+    <div class="han" id="quizHan"></div>
+    <div id="quizOptions"></div>
+    <div id="quizFeedback" class="small"></div>
+    <button class="btn primary" onclick="nextQuiz()">Câu tiếp</button>
+  </section>
+
+  <section id="type" class="card hidden">
+    <div class="row"><b>Luyện gõ đáp án <span id="typeNo"></span>/<span class="total"></span></b></div>
+    <div class="han" id="typeHan"></div>
+    <input class="input" id="typeInput" placeholder="Gõ phiên âm hoặc một phần nghĩa tiếng Việt...">
+    <button class="btn primary" onclick="checkType()">Kiểm tra</button>
+    <div id="typeResult" style="margin-top:12px"></div>
+    <div class="row" style="margin-top:15px">
+      <button class="btn" onclick="prevType()">⬅ Trước</button>
+      <button class="btn primary" onclick="nextType()">Tiếp ➜</button>
+    </div>
+  </section>
+
+  <section id="list" class="card hidden">
+    <h2>Danh sách 16 câu</h2>
+    <div style="overflow:auto"><table><thead><tr><th>#</th><th>Chữ Hán</th><th>Phiên âm</th><th>Dịch nghĩa</th></tr></thead><tbody id="listBody"></tbody></table></div>
+  </section>
+</div>
+
+<script>
+const DATA = [
+  {
+    "han": "楚人有鬻矛與盾者。譽其盾之堅，物莫能陷也。",
+    "reading": "Sở nhân hữu dục mâu dữ thuẫn giả. Dự kỳ thuẫn chi kiên, vật mạc năng hãm dã.",
+    "meaning": "Có người nước Sở bán mộc và giáo. Anh ta khen mộc của mình rắn đến nỗi không vật nào có thể đâm thủng."
+  },
+  {
+    "han": "俄而又譽其矛，曰：「吾矛之利，物無不陷也」。",
+    "reading": "Nga nhi hựu dự kỳ mâu, viết: “Ngô mâu chi lợi, vật vô bất hãm dã”.",
+    "meaning": "Chẳng bao lâu, anh ta lại khen cây giáo của mình rằng: Độ bén nhọn của cây giáo tôi, không vật nào mà không đâm thủng."
+  },
+  {
+    "han": "人應曰：「以子之矛，陷子之盾，何如？」。其人弗能應也。",
+    "reading": "Nhân ứng viết: “Dĩ tử chi mâu, hãm tử chi thuẫn, hà như?”. Kỳ nhân phất năng ứng dã.",
+    "meaning": "Có người ứng lời nói: Anh thử dùng cây giáo của anh đâm vào mộc của anh thì thế nào? Người ấy không trả lời được."
+  },
+  {
+    "han": "昇龍城昔號龍编地。上古有人居焉。",
+    "reading": "Thăng Long thành tích hiệu Long Biên địa. Thượng cổ hữu nhân cư yên.",
+    "meaning": "Thành Thăng Long ngày xưa gọi là đất Long Biên. Từ đời thượng cổ đã có người ở nơi đó."
+  },
+  {
+    "han": "至李太祖泛舟珥河津，有雙龍引船，因名昇龍。",
+    "reading": "Chí Lý Thái Tổ phiếm chu Nhĩ Hà tân, hữu song long dẫn thuyền, nhân danh Thăng Long.",
+    "meaning": "Đến đời vua Lý Thái Tổ dong thuyền ở sông Nhĩ Hà, có hai con rồng hiện lên dẫn thuyền, nhân đó đặt tên là Thăng Long."
+  },
+  {
+    "han": "有雙龍引船，因名昇龍，而都之，即今之京城也。",
+    "reading": "Hữu song long dẫn thuyền, nhân danh Thăng Long, nhi đô chi, tức kim chi kinh thành dã.",
+    "meaning": "Có hai con rồng hiện lên dẫn thuyền, nhân đó đặt tên là Thăng Long, mà đóng đô nơi ấy, tức là kinh đô hiện nay vậy."
+  },
+  {
+    "han": "梵語懺摩，華言悔過。自知往昔所造惡業，實不當作。",
+    "reading": "Phạm ngữ sám ma, Hoa ngôn hối quá. Tự tri vãng tích sở tạo ác nghiệp, thật bất đương tác.",
+    "meaning": "Sám hối, tiếng Ấn Độ là Sám-ma. Tiếng Trung Hoa dịch là Hối quá. Nghĩa là tự biết những nghiệp ác đã lỡ gây ra từ trước, thật không đáng làm."
+  },
+  {
+    "han": "自知往昔所造惡業，實不當作，生大慚愧。",
+    "reading": "Tự tri vãng tích sở tạo ác nghiệp, thật bất đương tác, sanh đại tàm quý.",
+    "meaning": "Tự biết những nghiệp ác đã lỡ gây ra từ trước thật không đáng làm, mà sanh lòng biết hổ thẹn."
+  },
+  {
+    "han": "故今澡浴身心，向佛前焚香禮拜，發露懺悔。",
+    "reading": "Cố kim tháo dục thân tâm, hướng Phật tiền phần hương lễ bái, phát lộ sám hối.",
+    "meaning": "Cho nên ngày nay ta tắm gội thân tâm sạch sẽ, đến trước Phật đài, đốt hương lễ bái, tỏ bày các tội lỗi, cầu xin sám hối."
+  },
+  {
+    "han": "復立誓曰：「自今以後，寧啖熱鐵猛火，終不犯戒，作諸惡事。」",
+    "reading": "Phục lập thệ viết: “Tự kim dĩ hậu, ninh đạm nhiệt thiết mãnh hỏa, chung bất phạm giới, tác chư ác sự”.",
+    "meaning": "Lại lập lời thệ nguyện: Từ nay về sau, con thà nuốt hoàn sắt nóng và cục lửa to, chứ quyết không phạm giới của Phật mà làm các việc ác nữa."
+  },
+  {
+    "han": "雨將晴，河水清。兩漁翁，同坐岸上，張網捕魚。",
+    "reading": "Vũ tương tình, hà thủy thanh. Lưỡng ngư ông, đồng tọa ngạn thượng, trương võng bộ ngư.",
+    "meaning": "Mưa sắp tạnh, nước sông trong. Hai ông chài cùng ngồi trên bờ sông, giăng lưới bắt cá."
+  },
+  {
+    "han": "兩漁翁，鬚眉皆白，披蓑衣，戴箬帽，同坐岸上，張網捕魚。",
+    "reading": "Lưỡng ngư ông, tu my giai bạch, phi tuy y, đái nhược mạo, đồng tọa ngạn thượng, trương võng bộ ngư.",
+    "meaning": "Hai ông chài, râu và lông mày đều bạc, khoác áo tơi, đội nón tre, cùng ngồi trên bờ sông, giăng lưới bắt cá."
+  },
+  {
+    "han": "牛力大，能耕田，能挽車。其肉可食，其乳可飲。",
+    "reading": "Ngưu lực đại, năng canh điền, năng vãn xa. Kỳ nhục khả thực, kỳ nhũ khả ẩm.",
+    "meaning": "Bò có sức mạnh, có thể cày ruộng, có thể kéo xe. Thịt bò ăn được, sữa nó uống được."
+  },
+  {
+    "han": "其肉可食，其乳可飲，其角與皮，皆可制器。",
+    "reading": "Kỳ nhục khả thực, kỳ nhũ khả ẩm, kỳ giác dữ bì, giai khả chế khí.",
+    "meaning": "Thịt bò ăn được, sữa nó uống được, sừng và da nó đều có thể chế tạo đồ dùng."
+  },
+  {
+    "han": "王，姓徵，諱側，貉將之女。時交趾太守蘇定貪殘，殺其夫。",
+    "reading": "Vương, tính Trưng, húy Trắc, Lạc tướng chi nữ. Thời Giao Chỉ, Thái thú Tô Định tham tàn, sát kỳ phu.",
+    "meaning": "Vương họ Trưng, húy Trắc, con gái quan Lạc tướng. Lúc bấy giờ thái thú Giao Chỉ là Tô Định tham tàn, giết chồng bà."
+  },
+  {
+    "han": "建國自立爲王，都麋泠。我國獨立自王始，可謂女中第一英雄。",
+    "reading": "Kiến quốc tự lập vi vương, đô Mê Linh. Ngã quốc độc lập tự vương thủy, khả vị nữ trung đệ nhất anh hùng.",
+    "meaning": "Dựng nước tự lên làm vua, đóng đô ở Mê Linh. Nước ta được độc lập bắt đầu từ thời Vương, có thể gọi là anh hùng bậc nhất trong phái nữ."
+  }
+];
+let learnIndex=0, flashIndex=0, flashBack=false, quizIndex=0, score=0, quizAnswered=false, typeIndex=0;
+document.querySelectorAll('.total').forEach(e=>e.textContent=DATA.length);
+
+function showTab(id, btn) {
+  document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function norm(s){return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[“”"'.:;!?(),]/g,'').trim();}
+function sampleOptions(correct, field='meaning') {
+  let arr = DATA.filter(x=>x[field]!==correct).sort(()=>Math.random()-0.5).slice(0,3).map(x=>x[field]);
+  arr.push(correct); return arr.sort(()=>Math.random()-0.5);
+}
+
+function renderLearn() {
+  let x=DATA[learnIndex]; learnNo.textContent=learnIndex+1; learnHan.textContent=x.han; learnReading.textContent=x.reading; learnMeaning.textContent=x.meaning;
+}
+function toggleLearn(){learnAnswer.classList.toggle('hidden')}
+function nextLearn(){learnIndex=(learnIndex+1)%DATA.length; renderLearn()}
+function prevLearn(){learnIndex=(learnIndex-1+DATA.length)%DATA.length; renderLearn()}
+
+function renderFlash() {
+  let x=DATA[flashIndex]; flashNo.textContent=flashIndex+1;
+  flashContent.className = flashBack ? 'reading' : 'han';
+  flashContent.innerHTML = flashBack ? `<b>Phiên âm:</b><br>${x.reading}<br><br><b>Dịch:</b><br>${x.meaning}` : x.han;
+}
+function flipCard(){flashBack=!flashBack; renderFlash()}
+function nextFlash(){flashIndex=(flashIndex+1)%DATA.length; flashBack=false; renderFlash()}
+function prevFlash(){flashIndex=(flashIndex-1+DATA.length)%DATA.length; flashBack=false; renderFlash()}
+
+function renderQuiz() {
+  quizAnswered=false; quizFeedback.innerHTML='';
+  let x=DATA[quizIndex]; quizNo.textContent=quizIndex+1; quizHan.textContent=x.han;
+  quizBar.style.width = (quizIndex/DATA.length*100)+'%';
+  quizOptions.innerHTML = sampleOptions(x.meaning).map(o=>`<button class="option" onclick="chooseQuiz(this, ${JSON.stringify(o)})">${o}</button>`).join('');
+}
+function chooseQuiz(btn, selected) {
+  if(quizAnswered) return;
+  let correct=DATA[quizIndex].meaning;
+  if(selected===correct) {
+    btn.classList.add('correct'); score++; document.getElementById('score').textContent=score; quizAnswered=true;
+    quizFeedback.innerHTML='<b style="color:green">Đúng!</b> Bạn có thể qua câu tiếp.';
+  } else {
+    btn.classList.add('wrong');
+    quizFeedback.innerHTML='<b style="color:red">Sai, chọn lại đến khi đúng.</b>';
+  }
+}
+function nextQuiz() {
+  if(quizIndex>=DATA.length-1) {
+    quizBar.style.width='100%';
+    quizOptions.innerHTML='';
+    quizHan.innerHTML=`Hoàn thành!<br><span style="font-size:24px">Bạn đạt ${score}/${DATA.length} điểm.</span>`;
+    return;
+  }
+  quizIndex++; renderQuiz();
+}
+
+function renderType() {
+  let x=DATA[typeIndex]; typeNo.textContent=typeIndex+1; typeHan.textContent=x.han; typeInput.value=''; typeResult.innerHTML='';
+}
+function checkType() {
+  let x=DATA[typeIndex], v=norm(typeInput.value);
+  let ok = norm(x.reading).includes(v) || norm(x.meaning).includes(v);
+  if(v.length<3) ok=false;
+  typeResult.innerHTML = ok ? `<div class="meaning"><b>Đúng/gần đúng!</b><br>${x.reading}<br>${x.meaning}</div>` : `<div class="reading"><b>Chưa đúng.</b><br>Đáp án:<br>${x.reading}<br>${x.meaning}</div>`;
+}
+function nextType(){typeIndex=(typeIndex+1)%DATA.length; renderType()}
+function prevType(){typeIndex=(typeIndex-1+DATA.length)%DATA.length; renderType()}
+
+function renderList() {
+  listBody.innerHTML = DATA.map((x,i)=>`<tr><td>${i+1}</td><td style="font-family:DFKai-SB,KaiTi,serif;font-size:22px">${x.han}</td><td>${x.reading}</td><td>${x.meaning}</td></tr>`).join('');
+}
+
+renderLearn(); renderFlash(); renderQuiz(); renderType(); renderList();
+</script>
+</body>
+</html>
